@@ -1,26 +1,27 @@
 #include "String.h"
+#include <cwctype>
 
-// trim from start (in place)
+// wchar_t, not unsigned char: a narrowing lambda turned e.g. U+0120 into 0x20 (a space)
+static bool IsNotSpace(wchar_t ch)
+{
+	return !std::iswspace(ch);
+}
+
+// trim from start
 std::wstring ltrim(std::wstring s) {
-	s.erase(s.begin(),std::find_if(s.begin(),s.end(),[](unsigned char ch) {
-		return !std::isspace(ch);
-	}));
+	s.erase(s.begin(),std::find_if(s.begin(),s.end(),IsNotSpace));
 	return s;
 }
 
-// trim from end (in place)
+// trim from end
 std::wstring rtrim(std::wstring s) {
-	s.erase(std::find_if(s.rbegin(),s.rend(),[](unsigned char ch) {
-		return !std::isspace(ch);
-	}).base(),s.end());
+	s.erase(std::find_if(s.rbegin(),s.rend(),IsNotSpace).base(),s.end());
 	return s;
 }
 
-// trim from both ends (in place)
+// trim from both ends
 std::wstring trim(std::wstring s) {
-	ltrim(s);
-	rtrim(s);
-	return s;
+	return ltrim(rtrim(s));
 }
 
 std::vector<std::wstring> split(std::wstring str,wchar_t* delim)
