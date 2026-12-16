@@ -40,7 +40,7 @@ The measure's numeric value is the number of the monitor in use (`0` if none is 
 
 | Argument | Description |
 | --- | --- |
-| `UpdatePosition` | Re-reads the options (`Edge`, `RequiredSpace`, `DPIAware`, ...) and recomputes the AppBar position. Any other argument logs an error. |
+| `UpdatePosition` | Re-reads the options (`Edge`, `RequiredSpace`, `DPIAware`, ...) and recomputes the AppBar position. Case-insensitive, surrounding spaces ignored. Any other argument logs an error. |
 
 ### Functions (`[MeasureName:Function(args)]`)
 

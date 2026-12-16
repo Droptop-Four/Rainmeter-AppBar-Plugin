@@ -5,6 +5,7 @@
 ### Fixed
 
 - **`PriorityList` with spaces.** `123; 456` never matched ` 456`, because trimming did nothing. Characters such as U+0120 were also treated as spaces.
+- `UpdatePosition` ignores surrounding spaces.
 
 ## 1.2.0.0
 

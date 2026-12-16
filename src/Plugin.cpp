@@ -155,18 +155,19 @@ PLUGIN_EXPORT double Update(void* data)
 PLUGIN_EXPORT void ExecuteBang(void* data,LPCWSTR args)
 {
 	Measure* measure = (Measure*)data;
+	std::wstring command = trim(args ? args : L"");
 	if(measure->watchOnly)
 	{
 		RmLog(measure->rm,LOG_WARNING,L"Commands not supported in watch only mode!");
 		return;
 	}
-	if(_wcsicmp(args,L"UpdatePosition") == 0)
+	if(_wcsicmp(command.c_str(),L"UpdatePosition") == 0)
 	{
 		measure->Update();
 		measure->UpdateAppBarPos(true);
 	} else
 	{
-		RmLogF(measure->rm,LOG_ERROR,L"Invalid command: %s",args);
+		RmLogF(measure->rm,LOG_ERROR,L"Invalid command: %s",command.c_str());
 	}
 }
 
