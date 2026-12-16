@@ -85,7 +85,7 @@ BOOL MonitorEnumProc(HMONITOR hMon,HDC hDc,LPRECT rect,LPARAM lParam)
 		{
 			monInfo.hMon = hMon;
 			monInfo.name = monInfoEx.szDevice;
-			monInfo.num = _wtoi(monInfo.name.substr(monInfo.name.size() - 1,monInfo.name.size() - 1).c_str());
+			monInfo.num = TrailingNumber(monInfo.name); // all digits: DISPLAY12 is 12, not 2
 			monInfo.rcMon = monInfoEx.rcMonitor;
 			monInfo.rcWork = monInfoEx.rcWork;
 			if(monInfoEx.dwFlags & MONITORINFOF_PRIMARY)

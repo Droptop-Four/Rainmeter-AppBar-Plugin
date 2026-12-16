@@ -35,3 +35,12 @@ std::vector<std::wstring> split(std::wstring str,wchar_t* delim)
 	}
 	return strings;
 }
+
+int TrailingNumber(const std::wstring& s)
+{
+	size_t last = s.find_last_not_of(L"0123456789");
+	size_t start = (last == std::wstring::npos) ? 0 : last + 1;
+	if(start >= s.size())
+		return 0;
+	return _wtoi(s.c_str() + start);
+}

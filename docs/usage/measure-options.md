@@ -15,4 +15,4 @@
 | `MonitorDetectedAction` | empty | Bang run when a target monitor is found. |
 | `MonitorNotDetectedAction` | empty | Bang run when no target monitor is found. |
 
-The measure's numeric value is the number of the monitor in use (`0` if none is valid).
+The measure's numeric value is the number of the monitor in use (`n` of its `\\.\DISPLAYn` device name, `0` if none is valid).

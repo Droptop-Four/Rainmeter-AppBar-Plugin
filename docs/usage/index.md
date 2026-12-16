@@ -12,7 +12,7 @@ UsePrimaryMonitorByDefault=1
 AppBarPosSetAction=[!Log "Assigned: $left$ $top$ $right$ $bottom$"]
 ```
 
-The measure's numeric value is the number of the monitor in use (`0` if none is valid).
+The measure's numeric value is the number of the monitor in use (`n` of its `\\.\DISPLAYn` device name, `0` if none is valid).
 
 - [Measure options](measure-options.md)
 - [Bangs](bangs.md)
