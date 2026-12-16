@@ -39,6 +39,7 @@ public:
 	bool usePrimaryMonitor;
 	bool watchOnly;
 	bool dpiAware;
+	bool hiddenForArrange; // hidden by ABN_WINDOWARRANGE, to show again afterwards
 
 	std::wstring displaySettingsUpdatedAction;
 	std::wstring appBarPosSetAction;

@@ -31,7 +31,8 @@ Measure::Measure(void* _rm):
 
 	usePrimaryMonitor(true),
 	watchOnly(false),
-	dpiAware(false)
+	dpiAware(false),
+	hiddenForArrange(false)
 {
 	prevMonitor.isValid = false;
 }
@@ -431,10 +432,19 @@ void Measure::ProcessAppbarMessage(UINT message,LPARAM lParam)
 	* the ABM_QUERYPOS and ABM_SETPOS messages in response to the cascade or tile operation.
 	*/
 	case ABN_WINDOWARRANGE:
+	// hide only a visible skin, and show it again without activating it, so a
+	// skin hidden with !Hide stays hidden and focus doesn't move
 	if((BOOL)lParam)
-		ShowWindow(hwnd,SW_HIDE);
-	else
-		ShowWindow(hwnd,SW_SHOW);
+	{
+		hiddenForArrange = IsWindowVisible(hwnd) != FALSE;
+		if(hiddenForArrange)
+			ShowWindow(hwnd,SW_HIDE);
+	}
+	else if(hiddenForArrange)
+	{
+		hiddenForArrange = false;
+		ShowWindow(hwnd,SW_SHOWNA);
+	}
 	break;
 	// do not process any other messages
 	default:

@@ -14,6 +14,7 @@
 - **Monitor number for `DISPLAY10` and above.** The measure value used the last digit only (DISPLAY12 gave 2).
 - **`WatchOnly=1` measures** returned 0 as value and `1.0` from `MonitorScale`; they now track the monitor. A warning tells that `FullScreen*Action` needs a registered AppBar.
 - **Action options and `DynamicVariables=1`.** The actions were read only when the skin loaded; they are now read again on every reload.
+- **Window arrange (cascade/tile).** Showing the skin again activated it and could show a skin hidden with `!Hide`; it now restores only a skin it hid, without activating it.
 - `UpdatePosition` ignores surrounding spaces.
 
 ### Changed
