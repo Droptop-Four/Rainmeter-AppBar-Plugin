@@ -1,11 +1,15 @@
 name: Documentation
 
-# Builds the docs with the same strict check you run locally. Publishing is not
-# set up yet: add a deploy step once the hosting is decided.
+# Two sites in one Pages deployment, both built fresh on every run:
+#   https://droptop-four.github.io/Rainmeter-AppBar-Plugin/      <- the `main` branch (latest release)
+#   https://droptop-four.github.io/Rainmeter-AppBar-Plugin/dev/  <- the `dev` branch (unreleased changes, with a banner)
+# Pull requests only run the strict build. Needs Settings > Pages > Source:
+# "GitHub Actions", and `dev` allowed in Settings > Environments > github-pages.
 on:
   push:
     branches:
       - main
+      - dev
     paths:
       - "docs/**"
       - "includes/**"
@@ -21,12 +25,85 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two deployments at once: each run publishes both branches.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://droptop-four.github.io/Rainmeter-AppBar-Plugin/
 
 jobs:
-  build:
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run zensical build --clean --strict
+
+  build:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          path: dev
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Build main (latest)
+        working-directory: main
+        run: |
+          uv sync --locked
+          uv run zensical build --clean --strict
+
+      - name: Build dev (banner, /dev/ address)
+        working-directory: dev
+        run: |
+          # Done here, not in the branch, so dev and main stay mergeable.
+          sed -i "s#^site_url = .*#site_url = \"${SITE_URL}dev/\"#" zensical.toml
+          sed -i 's|^# custom_dir = "overrides"|custom_dir = "overrides"|' zensical.toml
+          mkdir -p overrides
+          cat > overrides/main.html <<EOF
+          {% extends "base.html" %}
+          {% block announce %}
+            These are the development docs and may describe unreleased changes.
+            <a href="${SITE_URL}">Go to the latest docs</a>.
+          {% endblock %}
+          EOF
+          grep -q '^custom_dir = "overrides"' zensical.toml
+          uv sync --locked
+          uv run zensical build --clean --strict
+
+      - name: Assemble the site
+        run: |
+          mkdir public
+          cp -r main/site/. public/
+          cp -r dev/site public/dev
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publish to GitHub Pages
+      id-token: write # lets deploy-pages verify the artifact's origin
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

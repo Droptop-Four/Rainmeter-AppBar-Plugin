@@ -2,6 +2,7 @@
 site_name = "AppBar plugin for Rainmeter"
 site_description = "Documentation for the AppBar plugin for Rainmeter"
 site_author = "deathcrafter, bunz"
+site_url = "https://droptop-four.github.io/Rainmeter-AppBar-Plugin/"
 
 copyright = "Copyright &copy; 2026 Droptop Four - deatchcrafter, bunz"
 
