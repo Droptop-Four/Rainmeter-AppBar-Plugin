@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **`RectValue` takes edge names:** `RectValue(top)` works; before, any name was read as `0` and returned the left value.
+
 ### Fixed
 
 - **`PriorityList` with spaces.** `123; 456` never matched ` 456`, because trimming did nothing. Characters such as U+0120 were also treated as spaces.

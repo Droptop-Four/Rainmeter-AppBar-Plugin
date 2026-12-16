@@ -183,12 +183,21 @@ PLUGIN_EXPORT LPCWSTR AvailableMonitors(void* data,const int argc,WCHAR* argv[])
 	return availableMonitors.c_str();
 }
 
+// argument: left, top, right or bottom (case-insensitive), or 0-3 in that order
 PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,WCHAR* argv[])
 {
 	if(argc <= 0)
 		return L"0";
 	Measure* measure = (Measure*)data;
-	int type = _wtoi(argv[0]);
+	std::wstring arg = trim(argv[0]);
+	int type = -1;
+	static const WCHAR* names[] = { L"left", L"top", L"right", L"bottom" }; // WEdge order
+	for(int i = 0; i < 4; i++)
+		if(_wcsicmp(arg.c_str(),names[i]) == 0)
+			type = i;
+	// a bare _wtoi made any name read as 0, so RectValue(Top) returned left
+	if(type < 0 && arg.size() == 1 && arg[0] >= L'0' && arg[0] <= L'3')
+		type = arg[0] - L'0';
 	switch(type)
 	{
 	case LEFT:
@@ -202,8 +211,8 @@ PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,WCHAR* argv[])
 	default:
 	RmLogF(
 		measure->rm,LOG_ERROR,
-		L"Invalid edge %d. Values: LEFT = 0 | TOP = 1 | RIGHT = 2 | BOTTOM = 3",
-		type
+		L"Invalid edge \"%s\". Values: left (0), top (1), right (2), bottom (3)",
+		arg.c_str()
 	);
 	break;
 	}
