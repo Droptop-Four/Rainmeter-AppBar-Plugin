@@ -44,3 +44,42 @@ int TrailingNumber(const std::wstring& s)
 		return 0;
 	return _wtoi(s.c_str() + start);
 }
+
+std::wstring ReplaceDollarTokens(const std::wstring& text,const std::vector<std::pair<std::wstring,std::wstring>>& values)
+{
+	std::wstring ret;
+	size_t pos = 0;
+	while(pos < text.size())
+	{
+		size_t open = text.find(L'$',pos);
+		if(open == std::wstring::npos)
+		{
+			ret.append(text,pos,std::wstring::npos);
+			break;
+		}
+		ret.append(text,pos,open - pos);
+		size_t close = text.find(L'$',open + 1);
+		const std::wstring* value = nullptr;
+		if(close != std::wstring::npos)
+		{
+			std::wstring name = text.substr(open + 1,close - open - 1);
+			for(const auto& item : values)
+				if(_wcsicmp(name.c_str(),item.first.c_str()) == 0)
+				{
+					value = &item.second;
+					break;
+				}
+		}
+		if(value)
+		{
+			ret.append(*value);
+			pos = close + 1;
+		} else
+		{
+			// not a known token: keep this '$', the next one may open a token
+			ret.push_back(L'$');
+			pos = open + 1;
+		}
+	}
+	return ret;
+}

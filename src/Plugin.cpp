@@ -140,6 +140,7 @@ PLUGIN_EXPORT void Initialize(void** data,void* rm)
 PLUGIN_EXPORT void Reload(void* data,void* rm,double* maxValue)
 {
 	Measure* measure = (Measure*)data;
+	measure->ReadActions();
 }
 
 PLUGIN_EXPORT double Update(void* data)

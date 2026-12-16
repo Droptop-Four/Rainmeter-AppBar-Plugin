@@ -9,7 +9,9 @@
 ### Fixed
 
 - **`PriorityList` with spaces.** `123; 456` never matched ` 456`, because trimming did nothing. Characters such as U+0120 were also treated as spaces.
+- **`$` in `AppBarPosSetAction`.** Every `$` was dropped (`a$b` became `ab`); now only `$left$`, `$top$`, `$right$`, `$bottom$`, `$width$` and `$height$` are replaced.
 - **Monitor number for `DISPLAY10` and above.** The measure value used the last digit only (DISPLAY12 gave 2).
+- **Action options and `DynamicVariables=1`.** The actions were read only when the skin loaded; they are now read again on every reload.
 - `UpdatePosition` ignores surrounding spaces.
 
 ## 1.2.0.0

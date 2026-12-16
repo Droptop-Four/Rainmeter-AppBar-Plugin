@@ -47,13 +47,7 @@ void Measure::Initialize()
 	watchOnly = RmReadInt(rm,L"WatchOnly",0) == 1;
 
 	Update();
-
-	displaySettingsUpdatedAction = RmReadString(rm,L"DisplaySettingsUpdatedAction",L"",FALSE);
-	appBarPosSetAction = RmReadString(rm,L"AppBarPosSetAction",L"",FALSE);
-	fullScreenActivateAction = RmReadString(rm,L"FullScreenActivateAction",L"",FALSE);
-	fullScreenDeactivatedAction = RmReadString(rm,L"FullScreenDeactivateAction",L"",FALSE);
-	monitorDetectedAction = RmReadString(rm,L"MonitorDetectedAction",L"",FALSE);
-	monitorNotDetectedAction = RmReadString(rm,L"MonitorNotDetectedAction",L"",FALSE);
+	ReadActions();
 
 	AddRef();
 	if(watchOnly)
@@ -63,6 +57,17 @@ void Measure::Initialize()
 		UpdateAppBarPos();
 	else
 		RmLog(rm,LOG_ERROR,L"Couldn't register appbar!");
+}
+
+// Actions are read in Reload too, so DynamicVariables=1 changes reach them
+void Measure::ReadActions()
+{
+	displaySettingsUpdatedAction = RmReadString(rm,L"DisplaySettingsUpdatedAction",L"",FALSE);
+	appBarPosSetAction = RmReadString(rm,L"AppBarPosSetAction",L"",FALSE);
+	fullScreenActivateAction = RmReadString(rm,L"FullScreenActivateAction",L"",FALSE);
+	fullScreenDeactivatedAction = RmReadString(rm,L"FullScreenDeactivateAction",L"",FALSE);
+	monitorDetectedAction = RmReadString(rm,L"MonitorDetectedAction",L"",FALSE);
+	monitorNotDetectedAction = RmReadString(rm,L"MonitorNotDetectedAction",L"",FALSE);
 }
 
 void Measure::Update()
@@ -431,19 +436,16 @@ void Measure::ProcessAppbarMessage(UINT message,LPARAM lParam)
 
 std::wstring Measure::ReplaceValuesInBang(std::wstring bang)
 {
-	std::vector<std::wstring> tokens = split(bang,L"$");
-	std::wstring ret;
-	for(size_t i = 0; i < tokens.size(); i++)
-	{
-		if(_wcsicmp(tokens[i].c_str(),L"left") == 0) tokens[i] = std::to_wstring(assignedRect.left);
-		else if(_wcsicmp(tokens[i].c_str(),L"top") == 0) tokens[i] = std::to_wstring(assignedRect.top);
-		else if(_wcsicmp(tokens[i].c_str(),L"right") == 0) tokens[i] = std::to_wstring(assignedRect.right);
-		else if(_wcsicmp(tokens[i].c_str(),L"bottom") == 0) tokens[i] = std::to_wstring(assignedRect.bottom);
-		else if(_wcsicmp(tokens[i].c_str(),L"width") == 0) tokens[i] = std::to_wstring(assignedRect.right - assignedRect.left);
-		else if(_wcsicmp(tokens[i].c_str(),L"height") == 0) tokens[i] = std::to_wstring(assignedRect.bottom - assignedRect.top);
-		ret.append(tokens[i]);
-	}
-	return ret;
+	// the granted rect excludes a taskbar or AppBar on a side edge, so width
+	// and height can be smaller than the monitor (e.g. taskbar on the left)
+	return ReplaceDollarTokens(bang,{
+		{ L"left",std::to_wstring(assignedRect.left) },
+		{ L"top",std::to_wstring(assignedRect.top) },
+		{ L"right",std::to_wstring(assignedRect.right) },
+		{ L"bottom",std::to_wstring(assignedRect.bottom) },
+		{ L"width",std::to_wstring(assignedRect.right - assignedRect.left) },
+		{ L"height",std::to_wstring(assignedRect.bottom - assignedRect.top) },
+	});
 }
 
 void Measure::Execute(LPCWSTR bang)

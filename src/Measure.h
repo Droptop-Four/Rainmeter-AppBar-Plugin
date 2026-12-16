@@ -53,6 +53,7 @@ public:
 	void Initialize();
 	void Finalize();
 	void Update();
+	void ReadActions();
 	void UpdateAppBarPos(bool force = false);
 	void Execute(LPCWSTR bang);
 
