@@ -44,9 +44,26 @@ MonitorInfo GetMonitor(std::vector<std::wstring>& priorities,bool returnPrimary)
 
 double GetScaleForMonitor(HMONITOR hMon)
 {
+	// GetDpiForMonitor (shcore.dll) exists from Windows 8.1: look it up at run time
+	// instead of linking shcore.lib, so the DLL still loads on Windows 7 and 8.0,
+	// which Rainmeter 4.5 supports. Resolved on first use, not in DllMain.
+	typedef HRESULT(WINAPI* GetDpiForMonitorFn)(HMONITOR,MONITOR_DPI_TYPE,UINT*,UINT*);
+	static GetDpiForMonitorFn getDpiForMonitor = []() -> GetDpiForMonitorFn {
+		HMODULE shcore = LoadLibraryW(L"shcore.dll"); // kept loaded for the process
+		return shcore ? (GetDpiForMonitorFn)GetProcAddress(shcore,"GetDpiForMonitor") : nullptr;
+	}();
 	UINT dpiX,dpiY;
-	if(SUCCEEDED(GetDpiForMonitor(hMon,MDT_DEFAULT,&dpiX,&dpiY)))
+	if(getDpiForMonitor && SUCCEEDED(getDpiForMonitor(hMon,MDT_DEFAULT,&dpiX,&dpiY)))
 		return (double)dpiY / 96.0;
+	// older Windows: one system DPI for every monitor
+	HDC dc = GetDC(NULL);
+	if(dc)
+	{
+		int dpi = GetDeviceCaps(dc,LOGPIXELSY);
+		ReleaseDC(NULL,dc);
+		if(dpi > 0)
+			return (double)dpi / 96.0;
+	}
 	return 1.0;
 }
 
