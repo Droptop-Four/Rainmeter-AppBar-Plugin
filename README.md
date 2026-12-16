@@ -1,12 +1,96 @@
-# RmPluginTemplate
+# AppBar Plugin for Rainmeter
 
-Rainmeter C++ API documentation here:
- - [Overview](https://docs.rainmeter.net/developers/plugin/cpp/)
- - [API](https://docs.rainmeter.net/developers/plugin/cpp/api/)
+A Rainmeter plugin (`AppBar.dll`) that registers a skin window as a Windows AppBar (like the taskbar), so other windows reserve space for it. It also reports the available monitors and runs configurable bangs on monitor, display and fullscreen changes.
 
-## Build Instructions:
- - Download [VS 2022 Community](https://visualstudio.microsoft.com/vs/).
- - Clone this repo.
- - Open the solution.
- - Choose required configuration.
- - Build from build tool or Shift + f6.
+Based on [deathcrafter/PluginAppBar](https://github.com/deathcrafter/PluginAppBar) by **deathcrafter** (GPL-3.0). Repository layout and build tooling follow the RM-CPP-Plugin-Template.
+
+## Installation
+
+1. Build the plugin (see [Building](#building)) or use a zip produced by `scripts/build.ps1`, which contains `x86\AppBar.dll` and `x64\AppBar.dll`.
+2. Put the DLL matching your Rainmeter architecture in the Rainmeter `Plugins` folder (see the [Rainmeter plugin docs](https://docs.rainmeter.net/developers/plugin/cpp/)) and restart Rainmeter.
+
+## Documentation
+
+The docs live in `docs/` and are built with [Zensical](https://zensical.org/) through [uv](https://docs.astral.sh/uv/): `uv sync`, then `uv run zensical serve`. The reference below matches the docs.
+
+Rainmeter C++ plugin API: [Overview](https://docs.rainmeter.net/developers/plugin/cpp/) / [API](https://docs.rainmeter.net/developers/plugin/cpp/api/).
+
+### Measure options
+
+Use `Measure=Plugin` and `Plugin=AppBar`.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `WatchOnly` | `0` | `1` = do not register the skin as an AppBar; bang commands are then rejected with a warning. |
+| `Edge` | `top` | `left`, `top`, `right` or `bottom` (case-insensitive; anything else is `top`, with a warning in the log). |
+| `RequiredSpace` | `10` | Space requested for the AppBar. Kept even when a taskbar or another AppBar shares the edge. |
+| `PriorityList` | empty | `;`-separated list of monitor IDs, in order of preference. |
+| `UsePrimaryMonitorByDefault` | `0` | `1` = fall back to the primary monitor. Treated as `1` when `PriorityList` is empty. |
+| `DPIAware` | `0` | `1` = `MonitorScale` returns the monitor scale; otherwise `1.0`. |
+| `DisplaySettingsUpdatedAction` | empty | Bang run when the monitor information is refreshed (about 100 ms after a display, work-area or DPI change, and once after load). |
+| `AppBarPosSetAction` | empty | Bang run when the AppBar position is set; `$left$`, `$top$`, `$right$`, `$bottom$` are replaced with the assigned rectangle. |
+| `FullScreenActivateAction` | empty | Bang run when a fullscreen app activates. |
+| `FullScreenDeactivateAction` | empty | Bang run when the fullscreen app deactivates. |
+| `MonitorDetectedAction` | empty | Bang run when a target monitor is found. |
+| `MonitorNotDetectedAction` | empty | Bang run when no target monitor is found. |
+
+The measure's numeric value is the number of the monitor in use (`0` if none is valid).
+
+### Bangs (`!CommandMeasure`)
+
+| Argument | Description |
+| --- | --- |
+| `UpdatePosition` | Re-reads the options (`Edge`, `RequiredSpace`, `DPIAware`, ...) and recomputes the AppBar position. Any other argument logs an error. |
+
+### Functions (`[MeasureName:Function(args)]`)
+
+| Function | Description |
+| --- | --- |
+| `AvailableMonitors` | `;`-separated list of monitors, each `left\|top\|width\|height\|id`. |
+| `RectValue(n)` | Assigned AppBar rectangle value: `0` = left, `1` = top, `2` = right, `3` = bottom. Returns `0` without an argument or for an invalid value (error logged). |
+| `MonitorScale` | Scale of the used monitor if `DPIAware=1`, otherwise `1.0`. |
+
+## Basic Usage
+
+```ini
+[mAppBar]
+Measure=Plugin
+Plugin=AppBar
+Edge=top
+RequiredSpace=40
+UsePrimaryMonitorByDefault=1
+AppBarPosSetAction=[!Log "Assigned: $left$ $top$ $right$ $bottom$"]
+```
+
+## Features
+
+- Registers the skin window as a Windows AppBar on a chosen edge.
+- Monitor selection through a priority list with primary-monitor fallback.
+- Monitor list and per-monitor DPI scale exposed to skins.
+- Bang hooks for display changes, fullscreen apps and monitor detected / not detected.
+- Re-registers the AppBar when `explorer.exe` restarts, and repositions when other AppBars or the taskbar move or change autohide.
+- Falls back to the primary monitor, or to the not-detected bang, instead of crashing when a monitor has no usable device id (RDP, virtual displays).
+
+## Building
+
+Requires Visual Studio or Build Tools with the C++ desktop workload. Output goes to `build\Release\32-bit\AppBar.dll` and `build\Release\64-bit\AppBar.dll`.
+
+```powershell
+pwsh -File scripts/build.ps1 -SolutionPath "<repo>\AppBarPlugin.sln" -PluginVersion 1.1.0.0
+```
+
+The script writes the version into `src/AppBarPlugin.rc`, builds Release for Win32 and x64, and zips both DLLs into `build\`. CI (`.github/workflows/build.yml`) builds both platforms on every push and pull request.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Contributing
+
+If you want to help you are encouraged to fork the repo and do your changes, then open a pull request! **Any help is appreciated!**
+
+If you want to suggest a feature or report a bug, please open an issue!
+
+## License
+
+This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE.txt) file for details. Original work by [deathcrafter](https://github.com/deathcrafter/PluginAppBar).
