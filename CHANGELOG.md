@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0.0
+
+### Added
+
+- **`$width$` and `$height$` in `AppBarPosSetAction`.** They give the size of the assigned rectangle, so a skin can fit a taskbar or another AppBar on a side edge (Windows 11 can move the taskbar to the left, right or top) without computing `$right$-$left$` itself.
+
 ## 1.1.0.0
 
 Rebuilt on the Rainmeter v5 SDK headers (still loads on Rainmeter 4.5 and later). Version is above the 1.0.1.1 DLL Droptop shipped before, so it wins any version check.
