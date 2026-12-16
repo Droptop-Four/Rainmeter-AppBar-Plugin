@@ -33,25 +33,25 @@ struct MonitorInfo
 	double scale;
 	std::wstring scaleStr;
 
-	MonitorInfo() :
+	MonitorInfo():
 		hMon(NULL),
 		name(),
 		id(),
 		num(0),
-		rcMon(RECT {0}),
-		rcWork(RECT {0}),
+		rcMon(RECT{0}),
+		rcWork(RECT{0}),
 		isPrimary(false),
 		scale(1.0),
 		scaleStr(L"1.0"),
 		isValid(true)
 	{}
-	MonitorInfo(bool valid) :
+	MonitorInfo(bool valid):
 		hMon(NULL),
 		name(),
 		id(),
 		num(0),
-		rcMon(RECT{ 0 }),
-		rcWork(RECT{ 0 }),
+		rcMon(RECT{0}),
+		rcWork(RECT{0}),
 		isPrimary(false),
 		scale(1.0),
 		scaleStr(L"1.0"),
@@ -80,7 +80,6 @@ struct RectStr {
 	}
 };
 
+/* Re-enumerates the monitors (map and AvailableMonitors string) only. Measures are told through Measure::ScheduleDisplayUpdate, never from inside a hook. */
 void UpdateMonitorsInfo();
-void UpdateMonitorInfo(MonitorInfo& monitor);
-void UpdateExistingMonitorsInfo();
-MonitorInfo GetMonitor(std::vector<std::wstring>& priorities, bool returnPrimary = true);
+MonitorInfo GetMonitor(std::vector<std::wstring>& priorities,bool returnPrimary = true);
