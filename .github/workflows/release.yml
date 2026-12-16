@@ -1,0 +1,49 @@
+name: Release
+
+# Push a tag like v1.2.0.0 to build the plugin and publish a GitHub release
+# with the DLL zip and GitHub's generated notes.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # create the release and upload its assets
+
+jobs:
+  release:
+    runs-on: windows-2025
+
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v4
+
+      - name: Setup msbuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Read the version from the tag
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            Write-Error "Tag '$tag' is not v<major>.<minor>.<patch>.<build> (e.g. v1.2.0.0)"
+            exit 1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build the plugin and the zip
+        shell: powershell
+        run: .\scripts\build.ps1 .\AppBarPlugin.sln ${{ steps.version.outputs.version }}
+
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          gh release create "${{ github.ref_name }}" `
+            "build\AppBar_${version}_x86_x64_dll.zip" `
+            --title "${{ github.ref_name }}" `
+            --generate-notes
