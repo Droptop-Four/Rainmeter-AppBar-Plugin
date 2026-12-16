@@ -1,0 +1,19 @@
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      - name: Setup msbuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build (x64)
+        run: msbuild.exe AppBarPlugin.sln -t:rebuild -p:Configuration=Release -p:Platform=x64
+
+      - name: Build (Win32)
+        run: msbuild.exe AppBarPlugin.sln -t:rebuild -p:Configuration=Release -p:Platform=Win32
