@@ -1,5 +1,7 @@
 #include "Plugin.h"
 #include "Measure.h"
+#include "String.h"
+#include <cstdarg>
 
 extern HINSTANCE MODULE_INSTANCE;
 std::unordered_map<HWND,Measure*> Measure::measureList;
@@ -32,6 +34,7 @@ Measure::Measure(void* _rm):
 	usePrimaryMonitor(true),
 	watchOnly(false),
 	dpiAware(false),
+	debug(false),
 	hiddenForArrange(false)
 {
 	prevMonitor.isValid = false;
@@ -79,6 +82,7 @@ void Measure::ReadActions()
 
 void Measure::Update()
 {
+	debug = RmReadInt(rm,L"Debug",0) == 1;
 	requiredSpace = RmReadInt(rm,L"RequiredSpace",10);
 	std::wstring edgeStr = RmReadString(rm,L"Edge",L"top");
 	if(_wcsicmp(edgeStr.c_str(),L"left") == 0)
@@ -233,8 +237,7 @@ void Measure::DeleteRef()
 	if(primaryHwnd == hwnd)
 		for(auto listItem : measureList) {
 			primaryHwnd = listItem.second->hwnd;
-			RmLogF(
-				rm,LOG_NOTICE,
+			listItem.second->Trace(
 				L"AppBar: Primary measure changed to: %s [%s]",
 				RmGetSkinName(listItem.second->rm),
 				RmGetMeasureName(listItem.second->rm)
@@ -269,6 +272,7 @@ void CALLBACK Measure::DisplayTimerProc(HWND hwnd,UINT,UINT_PTR id,DWORD)
 	if(measureList.empty())
 		return;
 	UpdateMonitorsInfo();
+	measureList.begin()->second->Trace(L"AppBar: display or work area changed, monitors re-read");
 	std::vector<std::pair<HWND,Measure*>> snapshot(measureList.begin(),measureList.end());
 	for(auto& item : snapshot)
 	{
@@ -297,8 +301,11 @@ void Measure::RegisterAppBar(bool add)
 		data.uCallbackMessage = APPBAR_CALLBACK;
 		registeredAsAppbar = SHAppBarMessage(ABM_NEW,&data);
 	} else {
-		SHAppBarMessage(ABM_REMOVE,&data);
-		SHAppBarMessage(ABM_REMOVE,&data); // called twice because calling once doesn't seem to work
+		// called twice because calling once doesn't seem to work (cause unknown);
+		// the results are traced to help find out why
+		UINT_PTR first = SHAppBarMessage(ABM_REMOVE,&data);
+		UINT_PTR second = SHAppBarMessage(ABM_REMOVE,&data);
+		Trace(L"AppBar: ABM_REMOVE returned %u, then %u",(UINT)first,(UINT)second);
 		registeredAsAppbar = false;
 	}
 }
@@ -401,16 +408,21 @@ bool Measure::SetAppBarPos(bool skipIfUnchanged)
 	break;
 	}
 	if(skipIfUnchanged && EqualRect(&data.rc,&assignedRect))
+	{
+		Trace(L"AppBar: re-query kept %ld,%ld,%ld,%ld, nothing to do",
+			data.rc.left,data.rc.top,data.rc.right,data.rc.bottom);
 		return false;
+	}
 	SHAppBarMessage(ABM_SETPOS,&data);
 	assignedRect = data.rc;
-	RmLogF(rm,LOG_DEBUG,L"AppBar: asked %d px, granted %ld,%ld,%ld,%ld",
+	Trace(L"AppBar: asked %d px, granted %ld,%ld,%ld,%ld",
 		actualRequiredSpace,data.rc.left,data.rc.top,data.rc.right,data.rc.bottom);
 	return true;
 }
 
 void Measure::ProcessAppbarMessage(UINT message,LPARAM lParam)
 {
+	Trace(L"AppBar: notification %u (lParam %ld)",message,(long)lParam);
 	switch(message)
 	{
 	case ABN_FULLSCREENAPP:
@@ -471,4 +483,16 @@ std::wstring Measure::ReplaceValuesInBang(std::wstring bang)
 void Measure::Execute(LPCWSTR bang)
 {
 	RmExecute(skin,RmReplaceVariables(rm,bang));
+}
+
+// Diagnostic line: LOG_DEBUG (shown only in Rainmeter's debug mode), or LOG_NOTICE
+// with Debug=1 so it can be read without switching Rainmeter to debug mode.
+void Measure::Trace(LPCWSTR format,...)
+{
+	WCHAR buffer[512];
+	va_list args;
+	va_start(args,format);
+	_vsnwprintf_s(buffer,_countof(buffer),_TRUNCATE,format,args);
+	va_end(args);
+	RmLog(rm,debug ? LOG_NOTICE : LOG_DEBUG,buffer);
 }

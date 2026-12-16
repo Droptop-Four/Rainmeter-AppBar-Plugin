@@ -33,6 +33,7 @@ Use `Measure=Plugin` and `Plugin=AppBar`.
 | `FullScreenDeactivateAction` | empty | Bang run when the fullscreen app deactivates. |
 | `MonitorDetectedAction` | empty | Bang run when a target monitor is found. |
 | `MonitorNotDetectedAction` | empty | Bang run when no target monitor is found. |
+| `Debug` | `0` | `1` = write the plugin's trace lines (rectangles asked and granted, AppBar notifications, display updates) to the log as notices; otherwise they appear only in Rainmeter's debug mode. |
 
 The measure's numeric value is the number of the monitor in use (`n` of its `\\.\DISPLAYn` device name, `0` if none is valid).
 

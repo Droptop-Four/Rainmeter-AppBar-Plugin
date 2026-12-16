@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`Debug=1` option.** Writes the plugin's trace lines (rectangles asked and granted, AppBar notifications, display updates, `ABM_REMOVE` results) to the log as notices, without switching Rainmeter to debug mode.
 - **`AvailableMonitors` reports more per monitor:** the work area, the DPI scale and whether it is the primary monitor, after the existing `left|top|width|height|id` fields (readers that take only the first five fields are unaffected).
 - **`RectValue` takes edge names:** `RectValue(top)` works; before, any name was read as `0` and returned the left value.
 
@@ -20,6 +21,7 @@
 ### Changed
 
 - `MonitorScale` returns the real scale of the monitor in use whatever `DPIAware` is; `DPIAware=1` now only scales `RequiredSpace`.
+- "Primary measure changed" is logged at debug level (or with `Debug=1`) instead of as a notice.
 
 ## 1.2.0.0
 

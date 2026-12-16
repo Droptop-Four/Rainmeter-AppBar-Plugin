@@ -39,6 +39,7 @@ public:
 	bool usePrimaryMonitor;
 	bool watchOnly;
 	bool dpiAware;
+	bool debug;            // Debug=1: trace lines at LOG_NOTICE instead of LOG_DEBUG
 	bool hiddenForArrange; // hidden by ABN_WINDOWARRANGE, to show again afterwards
 
 	std::wstring displaySettingsUpdatedAction;
@@ -57,6 +58,7 @@ public:
 	void ReadActions();
 	void UpdateAppBarPos(bool force = false);
 	void Execute(LPCWSTR bang);
+	void Trace(LPCWSTR format,...);
 
 private:
 	// Measure Management and Hooking
