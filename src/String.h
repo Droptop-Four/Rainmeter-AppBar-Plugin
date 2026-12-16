@@ -1,7 +1,4 @@
 #pragma once
-#include <algorithm> 
-#include <cctype>
-#include <locale>
 #include <string>
 #include <utility>
 #include <vector>
@@ -9,7 +6,7 @@
 std::wstring ltrim(std::wstring s);
 std::wstring rtrim(std::wstring s);
 std::wstring trim(std::wstring s);
-std::vector<std::wstring> split(std::wstring str,wchar_t* delim);
+std::vector<std::wstring> split(const std::wstring& str,wchar_t delim);
 
 // Replaces each $name$ whose name matches one of values (case-insensitive) with its
 // value; every other '$' is kept as written.

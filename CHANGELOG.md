@@ -23,6 +23,7 @@
 
 - `MonitorScale` returns the real scale of the monitor in use whatever `DPIAware` is; `DPIAware=1` now only scales `RequiredSpace`.
 - "Primary measure changed" is logged at debug level (or with `Debug=1`) instead of as a notice.
+- Code: builds clean with `/permissive-`, header and dead-code cleanup, no global mutex (everything runs on Rainmeter's UI thread), window messages registered on first use instead of inside `DllMain`.
 
 ## 1.2.0.0
 

@@ -9,9 +9,9 @@ HHOOK Measure::hook = NULL;
 HHOOK Measure::hook2 = NULL;
 int Measure::ref = 0;
 HWND Measure::primaryHwnd = NULL;
-UINT Measure::APPBAR_CALLBACK = RegisterWindowMessage(L"RainmeterAppbarCallback");
+UINT Measure::APPBAR_CALLBACK = 0;
 // broadcast to top-level windows when explorer.exe (re)creates the taskbar
-UINT Measure::WM_TASKBARCREATED = RegisterWindowMessage(L"TaskbarCreated");
+UINT Measure::WM_TASKBARCREATED = 0;
 UINT_PTR Measure::displayTimer = 0;
 HWND Measure::displayTimerHwnd = NULL;
 
@@ -98,7 +98,7 @@ void Measure::Update()
 		edge = TOP;
 	}
 	edgeOption = edgeStr;
-	priorityList = split(RmReadString(rm,L"PriorityList",L""),L";");
+	priorityList = split(RmReadString(rm,L"PriorityList",L""),L';');
 	if(priorityList.empty())
 		usePrimaryMonitor = true;
 	else
@@ -125,6 +125,11 @@ void Measure::AddRef()
 	auto found = measureList.find(hwnd);
 	if(found != measureList.end())
 		return;
+	// before the hooks exist: they compare messages with these ids
+	if(!APPBAR_CALLBACK)
+		APPBAR_CALLBACK = RegisterWindowMessage(L"RainmeterAppbarCallback");
+	if(!WM_TASKBARCREATED)
+		WM_TASKBARCREATED = RegisterWindowMessage(L"TaskbarCreated");
 	if(measureList.size() == 0)
 		primaryHwnd = hwnd;
 	measureList.emplace(hwnd,this);
@@ -466,7 +471,7 @@ void Measure::ProcessAppbarMessage(UINT message,LPARAM lParam)
 
 #pragma endregion
 
-std::wstring Measure::ReplaceValuesInBang(std::wstring bang)
+std::wstring Measure::ReplaceValuesInBang(const std::wstring& bang) const
 {
 	// the granted rect excludes a taskbar or AppBar on a side edge, so width
 	// and height can be smaller than the monitor (e.g. taskbar on the left)

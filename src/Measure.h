@@ -1,4 +1,6 @@
 #pragma once
+#include "Plugin.h"
+
 class Measure
 {
 public:
@@ -9,7 +11,6 @@ public:
 	static HWND primaryHwnd;
 	static UINT APPBAR_CALLBACK;
 	static UINT WM_TASKBARCREATED;
-	static bool displaySettingsChanged;
 	// deferred, coalesced display / work area / DPI update (timer on primaryHwnd)
 	static const UINT_PTR DISPLAY_TIMER_ID = 0x41504252; // 'APBR', clear of Rainmeter's skin timer ids
 	static const UINT DISPLAY_TIMER_DELAY = 100; // ms
@@ -33,7 +34,6 @@ public:
 	RECT assignedRect;
 	RectStr assignedRectStr;
 	MonitorInfo prevMonitor;
-	std::wstring scale;
 	std::vector<std::wstring> priorityList;
 
 	bool usePrimaryMonitor;
@@ -75,5 +75,5 @@ private:
 	bool SetAppBarPos(bool skipIfUnchanged);
 	void ProcessAppbarMessage(UINT message,LPARAM lParam);
 
-	std::wstring ReplaceValuesInBang(std::wstring bang);
+	std::wstring ReplaceValuesInBang(const std::wstring& bang) const;
 };

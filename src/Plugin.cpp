@@ -1,12 +1,10 @@
 #include "Plugin.h"
 #include "Measure.h"
 #include "String.h"
-#include <mutex>
 #include <ShellScalingApi.h>
 
 HINSTANCE MODULE_INSTANCE = NULL;
 
-std::mutex mt;
 static std::wstring primaryMonitorId;
 static std::wstring availableMonitors;
 static std::unordered_map<std::wstring,MonitorInfo> monitors;
@@ -148,13 +146,8 @@ void UpdateMonitorsInfo()
 	std::pair<std::unordered_map<std::wstring,MonitorInfo>,std::wstring> pair;
 	primaryMonitorId.clear(); // set again by the enumeration if a primary exists
 	EnumDisplayMonitors(NULL,NULL,(MONITORENUMPROC)MonitorEnumProc,(LPARAM)&pair);
-	{
-		std::unique_lock<std::mutex> lk(mt);
-		monitors.clear();
-		monitors = pair.first;
-		availableMonitors.clear();
-		availableMonitors = pair.second.substr(0,pair.second.size() - 1);
-	}
+	monitors = pair.first;
+	availableMonitors = pair.second.substr(0,pair.second.size() - 1);
 }
 
 PLUGIN_EXPORT void Initialize(void** data,void* rm)
@@ -206,13 +199,13 @@ PLUGIN_EXPORT void Finalize(void* data)
 	delete measure;
 }
 
-PLUGIN_EXPORT LPCWSTR AvailableMonitors(void* data,const int argc,WCHAR* argv[])
+PLUGIN_EXPORT LPCWSTR AvailableMonitors(void* data,const int argc,const WCHAR* argv[])
 {
 	return availableMonitors.c_str();
 }
 
 // argument: left, top, right or bottom (case-insensitive), or 0-3 in that order
-PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,WCHAR* argv[])
+PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,const WCHAR* argv[])
 {
 	if(argc <= 0)
 		return L"0";
@@ -248,7 +241,7 @@ PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,WCHAR* argv[])
 }
 
 // real scale of the monitor in use; DPIAware only decides whether RequiredSpace is scaled
-PLUGIN_EXPORT LPCWSTR MonitorScale(void* data,const int argc,WCHAR* argv[])
+PLUGIN_EXPORT LPCWSTR MonitorScale(void* data,const int argc,const WCHAR* argv[])
 {
 	Measure* measure = (Measure*)data;
 	return measure->prevMonitor.scaleStr.c_str();

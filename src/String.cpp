@@ -1,4 +1,6 @@
 #include "String.h"
+#include <algorithm>
+#include <cwchar>
 #include <cwctype>
 
 // wchar_t, not unsigned char: a narrowing lambda turned e.g. U+0120 into 0x20 (a space)
@@ -24,14 +26,16 @@ std::wstring trim(std::wstring s) {
 	return ltrim(rtrim(s));
 }
 
-std::vector<std::wstring> split(std::wstring str,wchar_t* delim)
+std::vector<std::wstring> split(const std::wstring& str,wchar_t delim)
 {
 	std::vector<std::wstring> strings;
 	size_t start;
 	size_t end = 0;
 	while((start = str.find_first_not_of(delim,end)) != std::wstring::npos) {
 		end = str.find(delim,start);
-		strings.push_back(trim(str.substr(start,end - start)));
+		std::wstring item = trim(str.substr(start,end - start));
+		if(!item.empty())
+			strings.push_back(item);
 	}
 	return strings;
 }

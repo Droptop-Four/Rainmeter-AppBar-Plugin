@@ -5,11 +5,6 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
-#include "String.h"
-
-// from https://github.com/rainmeter/rainmeter/blob/master/Library/Skin.h
-#define WM_METERWINDOW_DELAYED_MOVE WM_APP + 3
-#define WM_SKINAPPBAR WM_APP + 12
 
 class Measure;
 
@@ -70,13 +65,6 @@ struct RectStr {
 		top = std::to_wstring(rc.top);
 		right = std::to_wstring(rc.right);
 		bottom = std::to_wstring(rc.bottom);
-	}
-	void operator = (RectStr rc)
-	{
-		left = rc.left;
-		top = rc.top;
-		right = rc.right;
-		bottom = rc.bottom;
 	}
 };
 
