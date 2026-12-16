@@ -99,16 +99,26 @@ BOOL MonitorEnumProc(HMONITOR hMon,HDC hDc,LPRECT rect,LPARAM lParam)
 				monInfo.id = monInfo.name; // no monitor child (RDP, virtual or indirect displays)
 			if(monInfo.isPrimary)
 				primaryMonitorId = monInfo.id;
+			monInfo.scale = GetScaleForMonitor(hMon);
+			monInfo.scaleStr = std::to_wstring(monInfo.scale);
+			// x|y|w|h|id, then the work area, scale and primary flag (readers that
+			// only take the first five fields, like Droptop's SelectMonitor.lua, are unaffected)
 			pair->second.append(
 				std::to_wstring(monInfo.rcMon.left) + L"|" + std::to_wstring(monInfo.rcMon.top) +
 				L"|" +
 				std::to_wstring(monInfo.rcMon.right - monInfo.rcMon.left) + L"|" + std::to_wstring(monInfo.rcMon.bottom - monInfo.rcMon.top) +
 				L"|" +
 				monInfo.id +
+				L"|" +
+				std::to_wstring(monInfo.rcWork.left) + L"|" + std::to_wstring(monInfo.rcWork.top) +
+				L"|" +
+				std::to_wstring(monInfo.rcWork.right - monInfo.rcWork.left) + L"|" + std::to_wstring(monInfo.rcWork.bottom - monInfo.rcWork.top) +
+				L"|" +
+				monInfo.scaleStr +
+				L"|" +
+				(monInfo.isPrimary ? L"1" : L"0") +
 				L";"
 			);
-			monInfo.scale = GetScaleForMonitor(hMon);
-			monInfo.scaleStr = std::to_wstring(monInfo.scale);
 			pair->first.emplace(monInfo.id,monInfo);
 		}
 	} catch(...) {
@@ -159,7 +169,7 @@ PLUGIN_EXPORT void ExecuteBang(void* data,LPCWSTR args)
 	std::wstring command = trim(args ? args : L"");
 	if(measure->watchOnly)
 	{
-		RmLog(measure->rm,LOG_WARNING,L"Commands not supported in watch only mode!");
+		RmLogF(measure->rm,LOG_WARNING,L"AppBar: command \"%s\" not supported in watch only mode",command.c_str());
 		return;
 	}
 	if(_wcsicmp(command.c_str(),L"UpdatePosition") == 0)
@@ -220,8 +230,9 @@ PLUGIN_EXPORT LPCWSTR RectValue(void* data,const int argc,WCHAR* argv[])
 	return L"0";
 }
 
+// real scale of the monitor in use; DPIAware only decides whether RequiredSpace is scaled
 PLUGIN_EXPORT LPCWSTR MonitorScale(void* data,const int argc,WCHAR* argv[])
 {
 	Measure* measure = (Measure*)data;
-	return measure->dpiAware ? measure->prevMonitor.scaleStr.c_str() : L"1.0";
+	return measure->prevMonitor.scaleStr.c_str();
 }

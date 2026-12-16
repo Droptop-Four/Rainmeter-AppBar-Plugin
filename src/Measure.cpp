@@ -51,7 +51,13 @@ void Measure::Initialize()
 
 	AddRef();
 	if(watchOnly)
+	{
+		prevMonitor = GetMonitor(priorityList,usePrimaryMonitor);
+		// Explorer sends ABN_FULLSCREENAPP only to registered appbars
+		if(!fullScreenActivateAction.empty() || !fullScreenDeactivatedAction.empty())
+			RmLog(rm,LOG_WARNING,L"AppBar: FullScreen actions never run with WatchOnly=1 (they need a registered AppBar)");
 		return;
+	}
 	RegisterAppBar(true);
 	if(registeredAsAppbar)
 		UpdateAppBarPos();
@@ -93,6 +99,10 @@ void Measure::Update()
 	else
 		usePrimaryMonitor = RmReadInt(rm,L"UsePrimaryMonitorByDefault",0) == 1;
 	dpiAware = RmReadInt(rm,L"DPIAware",0) == 1;
+	// an unregistered (WatchOnly) measure never repositions, so track the monitor
+	// here: the measure value, MonitorScale and the monitor fields stay current
+	if(!registeredAsAppbar)
+		prevMonitor = GetMonitor(priorityList,usePrimaryMonitor);
 }
 
 void Measure::Finalize()
